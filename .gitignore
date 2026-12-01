@@ -1,0 +1,26 @@
+# Secrets / environment
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# DuckDB database files (rebuilt from the Excel file with sql/00_load_data.sql)
+*.duckdb
+*.duckdb.wal
+
+# Vim
+*.swp
+*.swo
+*~
+Session.vim
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.xlsx

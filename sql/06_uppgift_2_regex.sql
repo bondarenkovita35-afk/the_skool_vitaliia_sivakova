@@ -1,0 +1,13 @@
+-- Uppgift 2.3 - Datadrivet beslut med REGEX-funktion
+-- Run:  python run_sql.py sql/06_uppgift_2_regex.sql
+--
+-- Fråga:       TODO (din egen fråga, utöver uppgift 1)
+--
+-- Motivering:  TODO (varför är frågan intressant för The Skool?)
+--
+-- Teknik:      TODO (t.ex. regexp_matches / regexp_extract, vilket mönster och varför;
+--              hur du undviker falska träffar)
+--
+-- Tolkning av resultatet: TODO
+
+-- TODO: din SQL här

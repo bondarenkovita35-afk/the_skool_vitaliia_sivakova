@@ -1,0 +1,12 @@
+-- Uppgift 2.2 - Datadrivet beslut med SET-OPERATION (UNION / INTERSECT / EXCEPT)
+-- Run:  python run_sql.py sql/05_uppgift_2_set_operations.sql
+--
+-- Fråga:       TODO (din egen fråga, utöver uppgift 1)
+--
+-- Motivering:  TODO (varför är frågan intressant för The Skool?)
+--
+-- Teknik:      TODO (vilken set-operation och varför; skillnaden mot en JOIN)
+--
+-- Tolkning av resultatet: TODO
+
+-- TODO: din SQL här

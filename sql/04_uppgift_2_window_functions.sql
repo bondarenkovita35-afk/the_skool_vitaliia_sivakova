@@ -1,0 +1,13 @@
+-- Uppgift 2.1 - Datadrivet beslut med WINDOW FUNCTION
+-- Run:  python run_sql.py sql/04_uppgift_2_window_functions.sql
+--
+-- Fråga:       TODO (din egen fråga, utöver uppgift 1)
+--
+-- Motivering:  TODO (varför är frågan intressant för The Skool? Vilket beslut kan den stödja?)
+--
+-- Teknik:      TODO (vilken window function, t.ex. RANK() OVER (PARTITION BY ... ORDER BY ...),
+--              och varför den behövs här i stället för vanlig GROUP BY)
+--
+-- Tolkning av resultatet: TODO (skriv efter att du har kört frågan)
+
+-- TODO: din SQL här

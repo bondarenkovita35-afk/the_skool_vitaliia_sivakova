@@ -1,6 +1,20 @@
--- Uppgift 0: Load MYH "Resultat ansökningsomgång 2025" into DuckDB
--- Source: https://www.myh.se/yrkeshogskolan/resultat-ansokningsomgangar/resultat-for-program
--- Header row is row 7 in both sheets, data starts on row 8.
+-- 01 Data ingestion (Uppgift 0 d-e)
+-- Loads MYH "Resultat ansökningsomgång 2025" (Tabell 3 and Tabell 4) into DuckDB.
+--
+-- Source:   https://www.myh.se/yrkeshogskolan/resultat-ansokningsomgangar/resultat-for-program
+-- File:     data/raw/resultat-ansokningsomgang-2025.xlsx (downloaded 2026-12-01, 278 125 bytes)
+-- Layout:   rows 1-6 are titles/notes, row 7 is the header, data starts on row 8.
+--
+-- Transformations (the raw Excel file itself is never changed):
+--   1. Columns renamed to snake_case without spaces/å/ä/ö, e.g. "Utbildningsområde" -> utbildningsomrade.
+--   2. TRIM() on all text columns: 130 cells in Tabell 3 had leading/trailing spaces,
+--      e.g. ' Integrerad Helikopterpilotutbildning'. Without TRIM, GROUP BY would treat
+--      'X' and ' X' as two different values.
+--   3. Number columns cast to INTEGER (Excel delivers them as DOUBLE).
+--   4. Only the columns used in the analysis are kept from Tabell 3; the five
+--      "Beviljade platser utbildningsomgång 1-5" columns are summarised by "Beviljade platser totalt".
+--
+-- Run:  python run_sql.py --build
 
 INSTALL excel;
 LOAD excel;
@@ -32,7 +46,7 @@ SELECT
     TRY_CAST("Sökta platser totalt" AS INTEGER)                AS sokta_platser_totalt,
     TRY_CAST("Beviljade platser totalt" AS INTEGER)            AS beviljade_platser_totalt
 FROM read_xlsx(
-    'data/resultat-ansokningsomgang-2025.xlsx',
+    'data/raw/resultat-ansokningsomgang-2025.xlsx',
     sheet  = 'Tabell 3',
     range  = 'A7:AB1191',
     header = true
@@ -49,7 +63,7 @@ SELECT
     TRIM("Kommun")                        AS kommun,
     TRY_CAST("Antal kommuner" AS INTEGER) AS antal_kommuner
 FROM read_xlsx(
-    'data/resultat-ansokningsomgang-2025.xlsx',
+    'data/raw/resultat-ansokningsomgang-2025.xlsx',
     sheet  = 'Tabell 4',
     range  = 'A7:I843',
     header = true

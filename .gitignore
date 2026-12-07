@@ -24,3 +24,7 @@ Session.vim
 .DS_Store
 Thumbs.db
 ~$*.xlsx
+.pytest_cache/
+
+# Personal study notes (Russian), kept local only
+notes_ru/

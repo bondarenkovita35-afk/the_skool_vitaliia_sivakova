@@ -43,12 +43,26 @@ def run_script(con: duckdb.DuckDBPyConnection, script: Path) -> list[tuple[str, 
 
     results = []
     for statement in duckdb.extract_statements(script.read_text(encoding="utf-8")):
+        query = clean_statement(statement.query)
         if statement.type == duckdb.StatementType.SELECT:
-            results.append((statement.query.strip(), con.sql(statement.query)))
+            results.append((query, con.sql(query)))
         else:
-            con.execute(statement.query)
-            results.append((statement.query.strip(), None))
+            con.execute(query)
+            results.append((query, None))
     return results
+
+
+def clean_statement(query: str) -> str:
+    """Remove the trailing ';' and any comment lines after it.
+
+    The DuckDB parser attaches comments that follow the last statement to it
+    (e.g. '-- TODO' lines). A relation wraps its query in a subquery when it is
+    shown, and a ';' inside that subquery is a syntax error.
+    """
+    lines = query.strip().splitlines()
+    while lines and (not lines[-1].strip() or lines[-1].strip().startswith("--")):
+        lines.pop()
+    return "\n".join(lines).rstrip().rstrip(";")
 
 
 def build_database(con: duckdb.DuckDBPyConnection) -> None:

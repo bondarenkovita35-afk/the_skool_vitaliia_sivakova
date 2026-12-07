@@ -80,9 +80,21 @@ def test_semicolon_inside_string_is_not_split(con, tmp_path):
     assert [r.fetchall()[0][0] for _, r in results] == ["a;b", 2]
 
 
+def test_result_can_be_shown_when_comments_follow_last_statement(con, tmp_path, capsys):
+    """Regression: '-- TODO' lines after the last ';' broke .show() (it wraps the query)."""
+    script = tmp_path / "trailing.sql"
+    script.write_text("-- a)\r\nSELECT 1 AS n\r\nORDER BY n DESC;\r\n\r\n-- b)\r\n-- TODO\r\n", encoding="utf-8")
+    (_, result), = run_script(con, script)
+    result.show()
+    assert "n" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("script", sorted(SQL_DIR.glob("0[3-9]_*.sql")), ids=lambda p: p.name)
-def test_every_analysis_script_runs(script):
-    """Smoke test: every analysis script must run without SQL errors on a fresh database."""
+def test_every_analysis_script_runs(script, capsys):
+    """Smoke test: every analysis script must run and print without errors on a fresh database.
+
+    Uses .show(), exactly like run_sql.py does.
+    """
     from src.database import build_database
 
     connection = connect(":memory:")
@@ -90,7 +102,7 @@ def test_every_analysis_script_runs(script):
     try:
         for _, result in run_script(connection, script):
             if result is not None:
-                result.fetchall()
+                result.show()
     except duckdb.Error as error:
         pytest.fail(f"{script.name}: {error}")
     finally:

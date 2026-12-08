@@ -55,6 +55,7 @@ Kör en analys:
 python run_sql.py sql/03_uppgift_1_eda.sql
 python run_sql.py sql/04_uppgift_2_window_functions.sql
 python -m src.bonus_analysis
+python -m src.make_charts         # alla diagram
 ```
 
 Databasen sparas i `database/the_skool.duckdb`. Den finns inte i Git, eftersom den
@@ -76,11 +77,14 @@ the_skool_vitaliia_sivakova/
 ├── src/
 │   ├── database.py               # Anslutning, sökvägar, körning av SQL-filer
 │   ├── bonus_analysis.py         # Uppgift 3 (Python + DuckDB)
-│   └── visualize.py              # Diagram till visualizations/
-├── tests/                        # pytest
+│   ├── visualize.py              # Diagramfunktioner
+│   ├── make_charts.py            # Skapar alla diagram i visualizations/
+│   ├── make_screenshots.py       # Sparar riktig terminalutdata som bilder i screenshots/
+│   └── make_presentation.py      # Skapar presentationen (pptx + pdf)
+├── tests/                        # pytest (23 tester)
 ├── visualizations/               # Diagram (PNG)
-├── screenshots/                  # Skärmdumpar till README
-├── presentation/                 # Presentationen som PDF
+├── screenshots/                  # Skärmdumpar av terminalutdata
+├── presentation/                 # Presentationen (pptx + PDF)
 ├── docs/                         # Datakatalog, kravlista, LLM-användning
 ├── run_sql.py                    # Kör SQL-filer från terminalen
 └── requirements.txt
@@ -100,6 +104,8 @@ Innan analysen kontrolleras datan i `sql/02_data_quality.sql`:
 Tabell 4 har en rad per kommun, så en JOIN med Tabell 3 ger flera rader per ansökan.
 Därför räknas ansökningar då med `COUNT(DISTINCT diarienummer)`.
 
+![Datakvalitetskontroller i terminalen](screenshots/02_data_quality.png)
+
 ## Resultat
 
 ### Uppgift 1 – Grundläggande EDA
@@ -111,20 +117,111 @@ Därför räknas ansökningar då med `COUNT(DISTINCT diarienummer)`.
 Flest ansökningar finns inom Ekonomi, administration och försäljning (239), Teknik och
 tillverkning (221) och Data/IT (220).
 
-<!-- TODO (Vitaliia): resultat och kort tolkning för b–i, med skärmdumpar i screenshots/ -->
+**b–c) Beviljade och avslagna per utbildningsområde**
+
+![Beviljade och avslagna per område](visualizations/1bc_beviljade_avslagna_per_omrade.png)
+
+Av 1 184 ansökningar beviljades 462 (39 %). Teknik och tillverkning fick flest beviljade (117).
+Data/IT fick flest avslag (189).
+
+![Beviljandegrad per område](visualizations/1bc_beviljandegrad_per_omrade.png)
+
+Data/IT har lägst beviljandegrad av alla områden: **14,1 %** (31 av 220), jämfört med
+39 % totalt.
+
+**d–f) Data/IT.** De 31 beviljade Data/IT-ansökningarna är utspridda på 30 olika
+utbildningsnamn, främst inom IT-säkerhet, moln/infrastruktur, test och spelutveckling.
+Flest avslag fick Fullstack Developer (6), Pythonutvecklare inriktning AI (5) och
+Webbutvecklare inom .NET (5). Nackademin har flest beviljade Data/IT-ansökningar (7).
+
+**g) Topp 5 län efter beviljade ansökningar**
+
+![Topp 5 län](visualizations/1g_topp5_lan.png)
+
+I Tabell 3 står 103 beviljade program som län = *Flera kommuner*. Därför finns två versioner:
+
+| Version | Topp 5 |
+|---|---|
+| Endast Tabell 3, utan *Flera kommuner* (`sql/03`) | Västra Götaland 89, Stockholm 89, Skåne 45, Jönköping 19, Östergötland 18 |
+| Med riktiga län från Tabell 4 (bonus, diagrammet) | Stockholm 135, Västra Götaland 122, Skåne 77, Jönköping 34, Västerbotten 29 |
+
+**h) Andel distans och bunden per område**
+
+![Andel distans](visualizations/1h_andel_distans.png)
+
+Totalt är 47 % av ansökningarna distansutbildningar. Inom Data/IT är bara 24,5 % distans.
+Andelen är högst inom Hälso- och sjukvård (72 %).
+
+**i) Utbildningar med ordet AI.** 48 ansökningar (37 olika namn) innehåller ordet *AI*,
+men bara **2** beviljades. Matchningen görs med regex och ordgräns (`\bAI\b`). En enkel
+`ILIKE '%ai%'` hade gett 56 träffar, bland annat felaktiga som *Sustainability* och *Supply Chain*.
+
+![Uppgift 1i i terminalen](screenshots/03_uppgift_1_i_ai.png)
 
 ### Uppgift 2 – Datadrivna beslut
 
-<!-- TODO (Vitaliia): de tre frågorna, motivering och resultat -->
+| # | Fråga | Teknik | Fil |
+|---|---|---|---|
+| 2.1 | Vilka tre anordnare har flest beviljade platser per område, och hur stor andel? | `RANK()`, `SUM() OVER (PARTITION BY)`, `QUALIFY` | `sql/04_…` |
+| 2.2 | I vilka län söktes Data/IT men inget beviljades? | `EXCEPT` | `sql/05_…` |
+| 2.3 | Vilken Data/IT-inriktning har högst beviljandegrad? | `regexp_matches` | `sql/06_…` |
 
-### Uppgift 3 – Bonus: flera kommuner
+**2.1** ![Data/IT-platser per anordnare](visualizations/2_1_data_it_platser_per_anordnare.png)
 
-<!-- TODO (Vitaliia): svar på de tre bonusfrågorna -->
+Data/IT är ett koncentrerat område. Nackademin har 525 beviljade platser (22 %),
+mer än dubbelt så många som tvåan. I Ekonomi och Teknik har ingen anordnare över 9 %.
+
+**2.2** Nio län hade Data/IT-ansökningar men inga beviljade: Blekinge, Dalarna, Gävleborg,
+Jönköping, Norrbotten, Värmland, Västerbotten, Västmanland och Örebro (flest avslag: Örebro, 5).
+
+![EXCEPT i terminalen](screenshots/05_set_operation_except.png)
+
+**2.3** ![Beviljandegrad per inriktning](visualizations/2_3_beviljandegrad_inriktning.png)
+
+Moln (33 %) och cybersäkerhet (25 %) beviljas oftare än allmän utveckling (9 %) och AI (3 %).
+
+### Uppgift 3 – Bonus: flera kommuner (Python + DuckDB)
+
+`src/bonus_analysis.py` skapar vyn `ansokningar_kommuner`. Program i en kommun hämtas från
+Tabell 3, och program i flera kommuner får en rad per kommun från Tabell 4 (`UNION ALL`).
+Därmed har varje ansökan riktiga värden för Beslut, Län och Kommun.
+
+| Fråga | Svar |
+|---|---|
+| Samma beslut i alla kommuner? | **Ja.** Alla 295 ansökningar har exakt ett beslut i alla sina kommuner. |
+| Hur många ansökningar omfattar flera kommuner? | **295** (103 beviljade), i snitt 2,8 kommuner per ansökan. |
+| Vilken anordnare är verksam i flest kommuner? | **YH Akademin AB**: beviljade program i 20 kommuner (sökte i 38). |
+
+![Bonusanalysen i terminalen](screenshots/bonus_analysis.png)
+
+![Anordnare i flest kommuner](visualizations/3_anordnare_flest_kommuner.png)
 
 ### Slutsatser och rekommendationer till The Skool
 
-<!-- TODO (Vitaliia): skilj på fakta från datan, tolkning och rekommendation.
-Antal beviljade program visar MYH:s beslut, inte direkt studenternas efterfrågan. -->
+**Fakta från datan**
+
+- Data/IT har många ansökningar (220) men lägst beviljandegrad (14 %).
+- Inom Data/IT beviljas moln och cybersäkerhet oftare. AI och allmän utveckling beviljas sällan.
+- Data/IT-marknaden domineras av en anordnare (Nackademin, 22 % av platserna).
+- Distans är ovanligt inom Data/IT (24,5 %) jämfört med totalt (47 %).
+
+**Tolkning och rekommendationer**
+
+1. Om The Skool söker inom Data/IT bör de prioritera **moln/infrastruktur och cybersäkerhet**
+   framför breda utvecklarprogram och AI, där konkurrensen om besluten är hård.
+2. Konkurrensen om platserna är hårdast i Stockholm och Västra Götaland. Ansökningar i län
+   utan beviljade Data/IT-program (t.ex. Örebro) kräver extra stark förankring i arbetslivet.
+3. Program i flera kommuner får samma beslut överallt. Det är alltså ansökans kvalitet
+   som bedöms, inte varje ort. Att söka i flera kommuner är en möjlig väg att växa geografiskt.
+
+**Begränsningar**
+
+- En *ansökan* är en anordnares ansökan till MYH, inte studenters. Antal beviljade program
+  visar MYH:s bedömning av arbetsmarknadens behov, inte hur många studenter som söker.
+- Bara ett år (2025) analyseras, så trender över tid kan inte bedömas.
+- Samma utbildning kan stavas olika (t.ex. *Data Engineer* och *Data engineer*). Namnen
+  har inte normaliserats, eftersom det skulle ändra källdatans betydelse.
+- Regex-indelningen i inriktningar är en förenkling: 54 Data/IT-program matchar ingen inriktning.
 
 ## Tester
 
@@ -132,11 +229,15 @@ Antal beviljade program visar MYH:s beslut, inte direkt studenternas efterfråga
 python -m pytest
 ```
 
-Testerna bygger en ny databas i minnet från Excelfilen och kontrollerar:
+Testerna (23 st) bygger en ny databas i minnet från Excelfilen och kontrollerar:
 
 - att alla rader läses in och att schemat stämmer;
 - att alla datakvalitetskontroller ger 0 fel;
-- att varje analysfil i `sql/` kan köras utan SQL-fel.
+- att varje analysfil i `sql/` kan köras utan SQL-fel;
+- att den kombinerade vyn i bonusen behåller alla 1 184 ansökningar och att Python-svaret
+  stämmer med Tabell 3.
+
+Alla diagram skapas om med `python -m src.make_charts`.
 
 ## Presentation och video
 

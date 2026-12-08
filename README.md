@@ -241,7 +241,7 @@ Alla diagram skapas om med `python -m src.make_charts`.
 
 ## Presentation och video
 
-- Presentation (PDF): `presentation/` <!-- TODO: lägg till PDF -->
+- Presentation (PDF): [presentation/the_skool_presentation.pdf](presentation/the_skool_presentation.pdf) (talarmanus finns i anteckningarna i pptx-filen)
 - Video (5–10 min): <!-- TODO: länk som alla med länken kan se -->
 
 ## LLM-användning

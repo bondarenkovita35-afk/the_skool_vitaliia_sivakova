@@ -1,7 +1,7 @@
 # LLM-användning
 
 Enligt instruktionen i uppgiften får LLM användas för mindre delar och som bollplank,
-men inte för att lösa hela uppgifter. Här är en ärlig redovisning av hur jag har använt LLM (Claude).
+men inte för att lösa hela uppgifter. Här är en ärlig redovisning av hur jag har använt LLM.
 
 ## Där LLM har hjälpt till
 

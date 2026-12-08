@@ -1,4 +1,5 @@
 duckdb>=1.2
 pandas
 matplotlib
+python-pptx
 pytest
